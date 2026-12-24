@@ -49,7 +49,17 @@ namespace BharatDrive.World.TamilNadu
             garage.targetFuel = fuel;
             garage.carBodyShell = car.transform.Find("BodyShell");
 
-            BuildLandscapeHud(car, fuel, lights, camMgr, dayNight, starterBunk, garage, tnWorld);
+            var wiper = car.gameObject.AddComponent<WiperController>();
+
+            var weatherObj = new GameObject("MonsoonWeather");
+            var weather = weatherObj.AddComponent<WeatherSystem>();
+            weather.Initialize(car.transform, car);
+
+            var missionObj = new GameObject("TamilNadu_Missions");
+            var missions = missionObj.AddComponent<MissionManager>();
+            missions.Initialize(tnWorld, car.transform);
+
+            BuildLandscapeHud(car, fuel, lights, camMgr, dayNight, starterBunk, garage, tnWorld, missions, weather, wiper);
         }
 
         private static void SetupManagers()
@@ -305,7 +315,10 @@ namespace BharatDrive.World.TamilNadu
             DayNightCycle dayNight,
             PetrolBunkZone bunk,
             GarageManager garage,
-            TamilNaduWorldLoader tnWorld)
+            TamilNaduWorldLoader tnWorld,
+            MissionManager missions,
+            WeatherSystem weather,
+            WiperController wiper)
         {
             var canvasObj = new GameObject("LandscapeHUD_Canvas");
             var canvas = canvasObj.AddComponent<Canvas>();
@@ -325,6 +338,9 @@ namespace BharatDrive.World.TamilNadu
             hud.activeBunk = bunk;
             hud.garageManager = garage;
             hud.tnWorld = tnWorld;
+            hud.missionManager = missions;
+            hud.weatherSystem = weather;
+            hud.wiperController = wiper;
 
             // Left Side: Steering Buttons
             hud.steerLeftBtn = CreateTouchBtn(canvasObj.transform, "SteerLeft", "<", new Vector2(140f, 140f), new Vector2(140f, 130f), new Vector2(0f, 0f));
@@ -344,12 +360,20 @@ namespace BharatDrive.World.TamilNadu
             hud.carNameText = CreateText(canvasObj.transform, "CarName", "Mahindra Scorpio-N", new Vector2(380f, -45f), new Vector2(0.5f, 1f), 22);
             hud.gpsCityText = CreateText(canvasObj.transform, "GpsCity", "GPS: Tamil Nadu", new Vector2(160f, -45f), new Vector2(0f, 1f), 22);
             hud.walletText = CreateText(canvasObj.transform, "Wallet", "₹5000", new Vector2(160f, -90f), new Vector2(0f, 1f), 24);
+            hud.missionText = CreateText(canvasObj.transform, "MissionText", "JOB: Pondicherry", new Vector2(220f, -135f), new Vector2(0f, 1f), 20);
+            hud.steerModeText = CreateText(canvasObj.transform, "SteerModeText", "STEER: BTN", new Vector2(150f, 240f), new Vector2(0f, 0f), 18);
 
-            // Top Action Buttons
+            // Top Right Action Buttons (Row 1 & Row 2)
             CreateActionBtn(canvasObj.transform, "CamBtn", "CAM", new Vector2(-140f, -50f), new Vector2(1f, 1f), hud.OnCameraClicked);
             CreateActionBtn(canvasObj.transform, "LightBtn", "LIGHTS", new Vector2(-270f, -50f), new Vector2(1f, 1f), hud.OnHeadlightsClicked);
             CreateActionBtn(canvasObj.transform, "GearModeBtn", "M/A", new Vector2(-400f, -50f), new Vector2(1f, 1f), hud.OnToggleGearModeClicked);
             CreateActionBtn(canvasObj.transform, "GarageBtn", "CAR", new Vector2(-530f, -50f), new Vector2(1f, 1f), hud.OnNextCarClicked);
+
+            CreateActionBtn(canvasObj.transform, "JobBtn", "JOB", new Vector2(-140f, -115f), new Vector2(1f, 1f), hud.OnCycleMissionClicked);
+            CreateActionBtn(canvasObj.transform, "RainBtn", "RAIN", new Vector2(-270f, -115f), new Vector2(1f, 1f), hud.OnToggleWeatherClicked);
+            CreateActionBtn(canvasObj.transform, "WiperBtn", "WIPER", new Vector2(-400f, -115f), new Vector2(1f, 1f), hud.OnToggleWipersClicked);
+            CreateActionBtn(canvasObj.transform, "SteerBtn", "GYRO", new Vector2(-530f, -115f), new Vector2(1f, 1f), hud.OnCycleSteerModeClicked);
+            CreateActionBtn(canvasObj.transform, "DayNightBtn", "D/N", new Vector2(-660f, -50f), new Vector2(1f, 1f), hud.OnJumpDayNightClicked);
         }
 
         private static MobileTouchButton CreateTouchBtn(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, Vector2 anchor)

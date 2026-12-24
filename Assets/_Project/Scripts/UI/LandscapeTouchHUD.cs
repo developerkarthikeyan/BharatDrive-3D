@@ -26,6 +26,9 @@ namespace BharatDrive.UI
         public PetrolBunkZone activeBunk;
         public GarageManager garageManager;
         public TamilNaduWorldLoader tnWorld;
+        public MissionManager missionManager;
+        public WeatherSystem weatherSystem;
+        public WiperController wiperController;
 
         [Header("Touch Controls (Left = Steer, Right = Pedals)")]
         public MobileTouchButton steerLeftBtn;
@@ -44,6 +47,8 @@ namespace BharatDrive.UI
         public Text carNameText;
         public Text gpsCityText;
         public Text walletText;
+        public Text missionText;
+        public Text steerModeText;
         public GameObject refuelPanel;
         public Button refuelButton;
         public Text refuelStatusText;
@@ -86,6 +91,24 @@ namespace BharatDrive.UI
             if (WalletSystem.Instance != null && walletText != null)
             {
                 walletText.text = $"₹{WalletSystem.Instance.balanceInr:0}";
+            }
+
+            if (missionManager != null && missionText != null)
+            {
+                if (!string.IsNullOrEmpty(missionManager.LastCompletionBanner))
+                {
+                    missionText.text = missionManager.LastCompletionBanner;
+                }
+                else if (missionManager.CurrentMission != null)
+                {
+                    var m = missionManager.CurrentMission;
+                    missionText.text = $"JOB: {m.destinationCity} ({missionManager.DistanceRemainingKm:0.0} km) | +₹{m.rewardInr:0}";
+                }
+            }
+
+            if (InputManager.Instance != null && steerModeText != null)
+            {
+                steerModeText.text = InputManager.Instance.steerMode == SteerControlMode.GyroTilt ? "STEER: GYRO" : "STEER: BTN";
             }
 
             if (fuelSystem != null)
@@ -142,6 +165,24 @@ namespace BharatDrive.UI
         public void OnRightIndicatorClicked() => InputManager.Instance?.OnToggleRightIndicator?.Invoke();
         public void OnHornClicked() => InputManager.Instance?.OnHornPressed?.Invoke();
         public void OnNextCarClicked() => garageManager?.SelectNextCar();
+        public void OnCycleMissionClicked() => missionManager?.CycleMission();
+        public void OnToggleWeatherClicked() => weatherSystem?.ToggleWeather();
+        public void OnToggleWipersClicked() => wiperController?.ToggleWipers();
+
+        public void OnCycleSteerModeClicked()
+        {
+            if (InputManager.Instance == null) return;
+            InputManager.Instance.steerMode = InputManager.Instance.steerMode == SteerControlMode.Buttons
+                ? SteerControlMode.GyroTilt
+                : SteerControlMode.Buttons;
+        }
+
+        public void OnJumpDayNightClicked()
+        {
+            if (dayNight == null) return;
+            dayNight.currentHour = dayNight.IsNight ? 10.5f : 21.5f;
+        }
+
         public void SetRefuelHeld(bool held) => _isRefuelingHeld = held;
     }
 }
