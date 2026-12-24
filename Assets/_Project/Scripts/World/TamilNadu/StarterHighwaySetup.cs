@@ -44,12 +44,14 @@ namespace BharatDrive.World.TamilNadu
             spawner.SpawnTrafficOnNetwork(tnWorld.Dataset);
 
             var (car, fuel, lights, camMgr) = BuildScorpioNWithCockpit();
+            var wiper = car.GetComponent<WiperController>();
             var garage = car.gameObject.AddComponent<GarageManager>();
             garage.targetCar = car;
             garage.targetFuel = fuel;
-            garage.carBodyShell = car.transform.Find("BodyShell");
-
-            var wiper = car.gameObject.AddComponent<WiperController>();
+            garage.targetLights = lights;
+            garage.targetWiper = wiper;
+            var bodyTf = car.transform.Find("BodyShell");
+            garage.carBodyShell = bodyTf != null ? bodyTf.gameObject : null;
 
             var weatherObj = new GameObject("MonsoonWeather");
             var weather = weatherObj.AddComponent<WeatherSystem>();
@@ -197,16 +199,6 @@ namespace BharatDrive.World.TamilNadu
             var rb = carObj.AddComponent<Rigidbody>();
             rb.mass = 1950f;
 
-            // Body visual
-            var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            body.name = "BodyShell";
-            body.transform.SetParent(carObj.transform, false);
-            body.transform.localPosition = new Vector3(0f, 0.65f, 0f);
-            body.transform.localScale = new Vector3(1.92f, 1.15f, 4.65f);
-            var bodyMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            bodyMat.color = new Color(0.12f, 0.14f, 0.17f); // Napoli Black
-            body.GetComponent<Renderer>().sharedMaterial = bodyMat;
-
             // 4 WheelColliders + Visual Cylinders
             var (flCol, flVis) = CreateWheel("Wheel_FL", new Vector3(-0.85f, 0.38f, 1.42f), carObj.transform);
             var (frCol, frVis) = CreateWheel("Wheel_FR", new Vector3(0.85f, 0.38f, 1.42f), carObj.transform);
@@ -234,26 +226,10 @@ namespace BharatDrive.World.TamilNadu
                 CreateHeadlight("Headlight_R", new Vector3(0.65f, 0.72f, 2.35f), carObj.transform)
             };
 
-            // Right-Hand Drive Cockpit Dashboard + Steering Wheel
-            var dashRoot = new GameObject("Cockpit_Dashboard");
-            dashRoot.transform.SetParent(carObj.transform, false);
-            dashRoot.transform.localPosition = new Vector3(0.38f, 0.92f, 0.78f); // Right-side driver (India)
+            var wiper = carObj.AddComponent<WiperController>();
 
-            var wheelRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            wheelRing.name = "SteeringWheel";
-            wheelRing.transform.SetParent(dashRoot.transform, false);
-            wheelRing.transform.localPosition = new Vector3(0f, 0.04f, -0.22f);
-            wheelRing.transform.localRotation = Quaternion.Euler(72f, 0f, 0f);
-            wheelRing.transform.localScale = new Vector3(0.34f, 0.03f, 0.34f);
-            Destroy(wheelRing.GetComponent<Collider>());
-            var sw = wheelRing.AddComponent<SteeringWheelVisual>();
-            sw.car = car;
-            sw.rotationAxis = Vector3.up;
-
-            var dashCtrl = dashRoot.AddComponent<DashboardController>();
-            dashCtrl.car = car;
-            dashCtrl.fuelSystem = fuel;
-            dashCtrl.lights = lights;
+            // Build detailed multi-part exterior + glowing 3D RHD cockpit cluster
+            DetailedVehicleBuilder.BuildBodyAndCockpit(carObj.transform, "Mahindra Scorpio-N", car, fuel, lights, wiper);
 
             // Camera Setup
             var cam = Camera.main;

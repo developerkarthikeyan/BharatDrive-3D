@@ -59,6 +59,8 @@ namespace BharatDrive.World.TamilNadu
                         Vector3 tollFwd = (seg.points[tollIdx + 1] - tollPos).normalized;
                         var toll = SpawnTollPlaza($"{seg.highwayRef} FASTag Toll", tollPos, tollFwd);
                         TollPlazas.Add(toll);
+
+                        SpawnRoadsideProps(seg.points, seg.widthMeters, nightLights);
                     }
                 }
             }
@@ -166,6 +168,66 @@ namespace BharatDrive.World.TamilNadu
             zone.plazaName = tollName;
             zone.boomBarrier = barrier.transform;
             return zone;
+        }
+
+        private void SpawnRoadsideProps(List<Vector3> points, float roadWidth, List<Light> nightLights)
+        {
+            var trunkMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+            trunkMat.color = new Color(0.36f, 0.24f, 0.14f);
+            var leafMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+            leafMat.color = new Color(0.12f, 0.42f, 0.14f);
+            var poleMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+            poleMat.color = new Color(0.45f, 0.48f, 0.52f);
+
+            float sideDist = roadWidth * 0.5f + 3.8f;
+            for (int i = 2; i < points.Count - 2; i += 10)
+            {
+                Vector3 fwd = (points[i + 1] - points[i]).normalized;
+                Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
+                float side = (i % 20 == 2) ? 1f : -1f;
+                Vector3 basePos = points[i] + right * (side * sideDist);
+
+                // Tamil Nadu Palm / Coconut Tree
+                var tree = new GameObject("TN_PalmTree");
+                tree.transform.SetParent(transform, false);
+                tree.transform.position = basePos;
+
+                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.transform.SetParent(tree.transform, false);
+                trunk.transform.localPosition = new Vector3(0f, 3.5f, 0f);
+                trunk.transform.localScale = new Vector3(0.35f, 3.5f, 0.35f);
+                Destroy(trunk.GetComponent<Collider>());
+                trunk.GetComponent<Renderer>().sharedMaterial = trunkMat;
+
+                var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                crown.transform.SetParent(tree.transform, false);
+                crown.transform.localPosition = new Vector3(0f, 7.1f, 0f);
+                crown.transform.localScale = new Vector3(3.4f, 1.4f, 3.4f);
+                Destroy(crown.GetComponent<Collider>());
+                crown.GetComponent<Renderer>().sharedMaterial = leafMat;
+
+                // Streetlight every 20 points
+                if (i % 20 == 2)
+                {
+                    var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    pole.name = "HighwayStreetlight";
+                    pole.transform.SetParent(transform, false);
+                    pole.transform.position = points[i] + right * (roadWidth * 0.5f + 1.1f) + new Vector3(0f, 3.6f, 0f);
+                    pole.transform.localScale = new Vector3(0.18f, 3.6f, 0.18f);
+                    Destroy(pole.GetComponent<Collider>());
+                    pole.GetComponent<Renderer>().sharedMaterial = poleMat;
+
+                    var lampObj = new GameObject("StreetLamp");
+                    lampObj.transform.SetParent(pole.transform, false);
+                    lampObj.transform.localPosition = new Vector3(-1.2f, 0.9f, 0f);
+                    var sl = lampObj.AddComponent<Light>();
+                    sl.type = LightType.Point;
+                    sl.range = 22f;
+                    sl.intensity = 3.2f;
+                    sl.color = new Color(1f, 0.85f, 0.55f);
+                    nightLights.Add(sl);
+                }
+            }
         }
 
         public (string cityName, string tamilName, float distanceKm) GetNearestCity(Vector3 playerPos)
