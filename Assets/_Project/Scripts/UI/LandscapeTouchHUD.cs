@@ -5,13 +5,15 @@ using BharatDrive.Vehicle;
 using BharatDrive.Cockpit;
 using BharatDrive.World;
 
+using BharatDrive.World.TamilNadu;
+
 namespace BharatDrive.UI
 {
     /// <summary>
     /// Landscape Mobile HUD:
     /// - Left Side: Steering (Left / Right) + Turn Indicators
     /// - Right Side: Brake / Gas / Handbrake Pedals + Manual/Auto Gear Shifter
-    /// - Top Bar: Speed, Gear, Fuel Bar, Time of Day, Camera, Headlights, Petrol Bunk Refuel
+    /// - Top Bar: Speed, Gear, Fuel Bar, Time of Day, GPS Nearest City, ₹ Wallet, Garage, Camera, Headlights
     /// </summary>
     public class LandscapeTouchHUD : MonoBehaviour
     {
@@ -22,6 +24,8 @@ namespace BharatDrive.UI
         public CameraManager cameraManager;
         public DayNightCycle dayNight;
         public PetrolBunkZone activeBunk;
+        public GarageManager garageManager;
+        public TamilNaduWorldLoader tnWorld;
 
         [Header("Touch Controls (Left = Steer, Right = Pedals)")]
         public MobileTouchButton steerLeftBtn;
@@ -38,6 +42,8 @@ namespace BharatDrive.UI
         public Image fuelFillBar;
         public Text timeText;
         public Text carNameText;
+        public Text gpsCityText;
+        public Text walletText;
         public GameObject refuelPanel;
         public Button refuelButton;
         public Text refuelStatusText;
@@ -69,6 +75,17 @@ namespace BharatDrive.UI
                 if (gearText != null) gearText.text = car.GetGearDisplay();
                 if (modeText != null) modeText.text = car.transmissionMode == TransmissionMode.Automatic ? "AUTO" : "MANUAL";
                 if (carNameText != null && car.config != null) carNameText.text = car.config.carName;
+
+                if (tnWorld != null && gpsCityText != null)
+                {
+                    var (city, _, km) = tnWorld.GetNearestCity(car.transform.position);
+                    gpsCityText.text = $"GPS: {city} ({km:0.0} km)";
+                }
+            }
+
+            if (WalletSystem.Instance != null && walletText != null)
+            {
+                walletText.text = $"₹{WalletSystem.Instance.balanceInr:0}";
             }
 
             if (fuelSystem != null)
@@ -87,6 +104,16 @@ namespace BharatDrive.UI
             if (dayNight != null && timeText != null)
             {
                 timeText.text = dayNight.GetFormattedTime();
+            }
+
+            // Find any bunk player is currently inside
+            if (tnWorld != null && tnWorld.PetrolBunks != null)
+            {
+                activeBunk = null;
+                foreach (var b in tnWorld.PetrolBunks)
+                {
+                    if (b != null && b.PlayerInside) { activeBunk = b; break; }
+                }
             }
 
             if (refuelPanel != null)
@@ -114,6 +141,7 @@ namespace BharatDrive.UI
         public void OnLeftIndicatorClicked() => InputManager.Instance?.OnToggleLeftIndicator?.Invoke();
         public void OnRightIndicatorClicked() => InputManager.Instance?.OnToggleRightIndicator?.Invoke();
         public void OnHornClicked() => InputManager.Instance?.OnHornPressed?.Invoke();
+        public void OnNextCarClicked() => garageManager?.SelectNextCar();
         public void SetRefuelHeld(bool held) => _isRefuelingHeld = held;
     }
 }

@@ -49,7 +49,15 @@ namespace BharatDrive.World
             if (car.CurrentSpeedKmh > 3.0f) return false;
             if (fuel.IsFull) return false;
 
-            float added = fuel.Refuel(refuelRateLitersPerSec * dt);
+            float litersRequested = refuelRateLitersPerSec * dt;
+            float cost = litersRequested * pricePerLiterInr;
+            if (BharatDrive.Core.WalletSystem.Instance != null &&
+                !BharatDrive.Core.WalletSystem.Instance.TrySpend(cost, "Petrol Bunk"))
+            {
+                return false;
+            }
+
+            float added = fuel.Refuel(litersRequested);
             LastSessionLiters += added;
             LastSessionCostInr += added * pricePerLiterInr;
             return added > 0f;

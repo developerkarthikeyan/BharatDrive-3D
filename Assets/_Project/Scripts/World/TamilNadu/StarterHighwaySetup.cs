@@ -32,9 +32,24 @@ namespace BharatDrive.World.TamilNadu
         {
             SetupManagers();
             var dayNight = SetupEnvironment();
-            var bunk = BuildTamilNaduHighwayAndBunk(dayNight);
+            var starterBunk = BuildTamilNaduHighwayAndBunk(dayNight);
+
+            // Phase 2: Load full Tamil Nadu 9-corridor highway network + Traffic AI
+            var tnWorldObj = new GameObject("TamilNadu_FullNetwork");
+            var tnWorld = tnWorldObj.AddComponent<TamilNaduWorldLoader>();
+            tnWorld.LoadAndBuild(dayNight);
+
+            var trafficObj = new GameObject("TamilNadu_TrafficSpawner");
+            var spawner = trafficObj.AddComponent<TrafficSpawner>();
+            spawner.SpawnTrafficOnNetwork(tnWorld.Dataset);
+
             var (car, fuel, lights, camMgr) = BuildScorpioNWithCockpit();
-            BuildLandscapeHud(car, fuel, lights, camMgr, dayNight, bunk);
+            var garage = car.gameObject.AddComponent<GarageManager>();
+            garage.targetCar = car;
+            garage.targetFuel = fuel;
+            garage.carBodyShell = car.transform.Find("BodyShell");
+
+            BuildLandscapeHud(car, fuel, lights, camMgr, dayNight, starterBunk, garage, tnWorld);
         }
 
         private static void SetupManagers()
@@ -45,6 +60,8 @@ namespace BharatDrive.World.TamilNadu
                 new GameObject("StateExpansionManager").AddComponent<StateExpansionManager>();
             if (FindObjectOfType<InputManager>() == null)
                 new GameObject("InputManager").AddComponent<InputManager>();
+            if (FindObjectOfType<WalletSystem>() == null)
+                new GameObject("WalletSystem").AddComponent<WalletSystem>();
 
             if (FindObjectOfType<EventSystem>() == null)
             {
@@ -286,7 +303,9 @@ namespace BharatDrive.World.TamilNadu
             VehicleLights lights,
             CameraManager camMgr,
             DayNightCycle dayNight,
-            PetrolBunkZone bunk)
+            PetrolBunkZone bunk,
+            GarageManager garage,
+            TamilNaduWorldLoader tnWorld)
         {
             var canvasObj = new GameObject("LandscapeHUD_Canvas");
             var canvas = canvasObj.AddComponent<Canvas>();
@@ -304,6 +323,8 @@ namespace BharatDrive.World.TamilNadu
             hud.cameraManager = camMgr;
             hud.dayNight = dayNight;
             hud.activeBunk = bunk;
+            hud.garageManager = garage;
+            hud.tnWorld = tnWorld;
 
             // Left Side: Steering Buttons
             hud.steerLeftBtn = CreateTouchBtn(canvasObj.transform, "SteerLeft", "<", new Vector2(140f, 140f), new Vector2(140f, 130f), new Vector2(0f, 0f));
@@ -321,11 +342,14 @@ namespace BharatDrive.World.TamilNadu
             hud.fuelText = CreateText(canvasObj.transform, "FuelText", "FUEL 42L", new Vector2(0f, -95f), new Vector2(0.5f, 1f), 22);
             hud.timeText = CreateText(canvasObj.transform, "TimeText", "10:30 AM", new Vector2(-380f, -45f), new Vector2(0.5f, 1f), 24);
             hud.carNameText = CreateText(canvasObj.transform, "CarName", "Mahindra Scorpio-N", new Vector2(380f, -45f), new Vector2(0.5f, 1f), 22);
+            hud.gpsCityText = CreateText(canvasObj.transform, "GpsCity", "GPS: Tamil Nadu", new Vector2(160f, -45f), new Vector2(0f, 1f), 22);
+            hud.walletText = CreateText(canvasObj.transform, "Wallet", "₹5000", new Vector2(160f, -90f), new Vector2(0f, 1f), 24);
 
             // Top Action Buttons
             CreateActionBtn(canvasObj.transform, "CamBtn", "CAM", new Vector2(-140f, -50f), new Vector2(1f, 1f), hud.OnCameraClicked);
             CreateActionBtn(canvasObj.transform, "LightBtn", "LIGHTS", new Vector2(-270f, -50f), new Vector2(1f, 1f), hud.OnHeadlightsClicked);
             CreateActionBtn(canvasObj.transform, "GearModeBtn", "M/A", new Vector2(-400f, -50f), new Vector2(1f, 1f), hud.OnToggleGearModeClicked);
+            CreateActionBtn(canvasObj.transform, "GarageBtn", "CAR", new Vector2(-530f, -50f), new Vector2(1f, 1f), hud.OnNextCarClicked);
         }
 
         private static MobileTouchButton CreateTouchBtn(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, Vector2 anchor)
