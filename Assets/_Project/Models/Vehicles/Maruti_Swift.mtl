@@ -1,0 +1,28 @@
+newmtl CarPaint
+Kd 0.880 0.380 0.060
+Ks 0.8 0.8 0.8
+Ns 96
+
+newmtl DarkTrim
+Kd 0.08 0.08 0.09
+Ks 0.2 0.2 0.2
+Ns 24
+
+newmtl Chrome
+Kd 0.78 0.80 0.84
+Ks 0.95 0.95 0.95
+Ns 128
+
+newmtl Glass
+Kd 0.06 0.10 0.14
+Ks 0.9 0.9 0.9
+Ns 120
+d 0.65
+
+newmtl Headlight
+Kd 0.95 0.95 1.00
+Ke 0.8 0.8 0.9
+
+newmtl Taillight
+Kd 0.85 0.08 0.08
+Ke 0.7 0.05 0.05
