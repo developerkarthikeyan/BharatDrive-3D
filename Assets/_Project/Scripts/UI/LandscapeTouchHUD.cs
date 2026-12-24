@@ -1,0 +1,119 @@
+using UnityEngine;
+using UnityEngine.UI;
+using BharatDrive.Core;
+using BharatDrive.Vehicle;
+using BharatDrive.Cockpit;
+using BharatDrive.World;
+
+namespace BharatDrive.UI
+{
+    /// <summary>
+    /// Landscape Mobile HUD:
+    /// - Left Side: Steering (Left / Right) + Turn Indicators
+    /// - Right Side: Brake / Gas / Handbrake Pedals + Manual/Auto Gear Shifter
+    /// - Top Bar: Speed, Gear, Fuel Bar, Time of Day, Camera, Headlights, Petrol Bunk Refuel
+    /// </summary>
+    public class LandscapeTouchHUD : MonoBehaviour
+    {
+        [Header("References")]
+        public RealisticCarController car;
+        public FuelSystem fuelSystem;
+        public VehicleLights lights;
+        public CameraManager cameraManager;
+        public DayNightCycle dayNight;
+        public PetrolBunkZone activeBunk;
+
+        [Header("Touch Controls (Left = Steer, Right = Pedals)")]
+        public MobileTouchButton steerLeftBtn;
+        public MobileTouchButton steerRightBtn;
+        public MobileTouchButton gasPedalBtn;
+        public MobileTouchButton brakePedalBtn;
+        public MobileTouchButton handbrakeBtn;
+
+        [Header("Telemetry UI")]
+        public Text speedText;
+        public Text gearText;
+        public Text modeText;
+        public Text fuelText;
+        public Image fuelFillBar;
+        public Text timeText;
+        public Text carNameText;
+        public GameObject refuelPanel;
+        public Button refuelButton;
+        public Text refuelStatusText;
+
+        private bool _isRefuelingHeld;
+
+        private void Update()
+        {
+            if (InputManager.Instance != null)
+            {
+                float steer = 0f;
+                if (steerLeftBtn != null && steerLeftBtn.IsPressed) steer -= 1f;
+                if (steerRightBtn != null && steerRightBtn.IsPressed) steer += 1f;
+                InputManager.Instance.SetTouchSteer(steer);
+
+                InputManager.Instance.SetTouchThrottle(gasPedalBtn != null && gasPedalBtn.IsPressed ? 1f : 0f);
+                InputManager.Instance.SetTouchBrake(brakePedalBtn != null && brakePedalBtn.IsPressed ? 1f : 0f);
+                InputManager.Instance.SetTouchHandbrake(handbrakeBtn != null && handbrakeBtn.IsPressed);
+            }
+
+            UpdateTelemetryUI();
+        }
+
+        private void UpdateTelemetryUI()
+        {
+            if (car != null)
+            {
+                if (speedText != null) speedText.text = $"{Mathf.RoundToInt(car.CurrentSpeedKmh)} km/h";
+                if (gearText != null) gearText.text = car.GetGearDisplay();
+                if (modeText != null) modeText.text = car.transmissionMode == TransmissionMode.Automatic ? "AUTO" : "MANUAL";
+                if (carNameText != null && car.config != null) carNameText.text = car.config.carName;
+            }
+
+            if (fuelSystem != null)
+            {
+                if (fuelFillBar != null)
+                {
+                    fuelFillBar.fillAmount = fuelSystem.FuelNormalized;
+                    fuelFillBar.color = fuelSystem.IsLowFuel ? new Color(0.95f, 0.25f, 0.15f) : new Color(0.2f, 0.85f, 0.35f);
+                }
+                if (fuelText != null)
+                {
+                    fuelText.text = $"FUEL {fuelSystem.currentFuelLiters:0.0}L / {fuelSystem.TankCapacity:0}L";
+                }
+            }
+
+            if (dayNight != null && timeText != null)
+            {
+                timeText.text = dayNight.GetFormattedTime();
+            }
+
+            if (refuelPanel != null)
+            {
+                bool inBunk = activeBunk != null && activeBunk.PlayerInside;
+                refuelPanel.SetActive(inBunk);
+                if (inBunk && refuelStatusText != null)
+                {
+                    refuelStatusText.text = activeBunk.GetPromptText(car, fuelSystem);
+                }
+            }
+
+            if (_isRefuelingHeld && activeBunk != null && activeBunk.PlayerInside)
+            {
+                activeBunk.TryRefuelStep(car, fuelSystem, Time.deltaTime);
+            }
+        }
+
+        // UI Button Hooks
+        public void OnShiftUpClicked() => InputManager.Instance?.OnShiftUp?.Invoke();
+        public void OnShiftDownClicked() => InputManager.Instance?.OnShiftDown?.Invoke();
+        public void OnToggleGearModeClicked() => InputManager.Instance?.OnToggleTransmission?.Invoke();
+        public void OnCameraClicked() => InputManager.Instance?.OnCycleCamera?.Invoke();
+        public void OnHeadlightsClicked() => InputManager.Instance?.OnToggleHeadlights?.Invoke();
+        public void OnLeftIndicatorClicked() => InputManager.Instance?.OnToggleLeftIndicator?.Invoke();
+        public void OnRightIndicatorClicked() => InputManager.Instance?.OnToggleRightIndicator?.Invoke();
+        public void OnHornClicked() => InputManager.Instance?.OnHornPressed?.Invoke();
+        public void SetRefuelHeld(bool held) => _isRefuelingHeld = held;
+    }
+}

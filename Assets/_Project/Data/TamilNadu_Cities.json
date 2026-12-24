@@ -1,0 +1,20 @@
+{
+  "state": "Tamil Nadu",
+  "scale": "1:15",
+  "originLat": 11.1271,
+  "originLon": 78.6569,
+  "cities": [
+    { "name": "Chennai", "tamilName": "சென்னை", "lat": 13.0827, "lon": 80.2707, "highways": ["NH48", "NH32", "NH16"] },
+    { "name": "Vellore", "tamilName": "வேலூர்", "lat": 12.9165, "lon": 79.1325, "highways": ["NH48"] },
+    { "name": "Krishnagiri", "tamilName": "கிருஷ்ணகிரி", "lat": 12.5186, "lon": 78.2137, "highways": ["NH48", "NH44"] },
+    { "name": "Salem", "tamilName": "சேலம்", "lat": 11.6643, "lon": 78.1460, "highways": ["NH44", "NH544"] },
+    { "name": "Coimbatore", "tamilName": "கோயம்புத்தூர்", "lat": 11.0168, "lon": 76.9558, "highways": ["NH544", "NH83"] },
+    { "name": "Ooty", "tamilName": "ஊட்டி", "lat": 11.4102, "lon": 76.6950, "highways": ["NH181"] },
+    { "name": "Tiruchirappalli", "tamilName": "திருச்சிராப்பள்ளி", "lat": 10.7905, "lon": 78.7047, "highways": ["NH38", "NH83"] },
+    { "name": "Thanjavur", "tamilName": "தஞ்சாவூர்", "lat": 10.7870, "lon": 79.1378, "highways": ["NH83"] },
+    { "name": "Madurai", "tamilName": "மதுரை", "lat": 9.9252, "lon": 78.1198, "highways": ["NH44", "NH38"] },
+    { "name": "Rameswaram", "tamilName": "ராமேஸ்வரம்", "lat": 9.2876, "lon": 79.3129, "highways": ["NH87"] },
+    { "name": "Tirunelveli", "tamilName": "திருநெல்வேலி", "lat": 8.7139, "lon": 77.7567, "highways": ["NH44"] },
+    { "name": "Kanyakumari", "tamilName": "கன்னியாகுமரி", "lat": 8.0883, "lon": 77.5385, "highways": ["NH44", "NH66"] }
+  ]
+}
