@@ -13,6 +13,12 @@ namespace BharatDrive.Cockpit
         public Vector3 rotationAxis = Vector3.forward;
 
         private float _currentVisualAngle;
+        private Quaternion _baseRotation;
+
+        private void Awake()
+        {
+            _baseRotation = transform.localRotation;
+        }
 
         private void Update()
         {
@@ -22,7 +28,7 @@ namespace BharatDrive.Cockpit
             float targetAngle = -steerNorm * maxWheelVisualRotation;
             _currentVisualAngle = Mathf.Lerp(_currentVisualAngle, targetAngle, Time.deltaTime * 10f);
 
-            transform.localRotation = Quaternion.AngleAxis(_currentVisualAngle, rotationAxis);
+            transform.localRotation = _baseRotation * Quaternion.AngleAxis(_currentVisualAngle, rotationAxis);
         }
     }
 }

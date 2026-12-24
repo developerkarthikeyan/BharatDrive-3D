@@ -86,7 +86,10 @@ namespace BharatDrive.World.TamilNadu
 
             if (dayNight != null && nightLights.Count > 0)
             {
-                dayNight.nightOnlyLights = nightLights.ToArray();
+                var combined = new List<Light>();
+                if (dayNight.nightOnlyLights != null) combined.AddRange(dayNight.nightOnlyLights);
+                combined.AddRange(nightLights);
+                dayNight.nightOnlyLights = combined.ToArray();
             }
         }
 

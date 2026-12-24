@@ -183,6 +183,14 @@ namespace BharatDrive.UI
             dayNight.currentHour = dayNight.IsNight ? 10.5f : 21.5f;
         }
 
+        public void OnSaveGameClicked()
+        {
+            float wallet = WalletSystem.Instance != null ? WalletSystem.Instance.balanceInr : 5000f;
+            string carName = car != null && car.config != null ? car.config.carName : "Mahindra Scorpio-N";
+            SteerControlMode sm = InputManager.Instance != null ? InputManager.Instance.steerMode : SteerControlMode.Buttons;
+            SaveSystem.SaveAll(wallet, carName, 0f, sm);
+        }
+
         public void SetRefuelHeld(bool held) => _isRefuelingHeld = held;
     }
 }

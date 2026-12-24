@@ -227,6 +227,7 @@ namespace BharatDrive.World.TamilNadu
             };
 
             var wiper = carObj.AddComponent<WiperController>();
+            carObj.AddComponent<VehicleAudio>();
 
             // Build detailed multi-part exterior + glowing 3D RHD cockpit cluster
             DetailedVehicleBuilder.BuildBodyAndCockpit(carObj.transform, "Mahindra Scorpio-N", car, fuel, lights, wiper);
@@ -350,6 +351,16 @@ namespace BharatDrive.World.TamilNadu
             CreateActionBtn(canvasObj.transform, "WiperBtn", "WIPER", new Vector2(-400f, -115f), new Vector2(1f, 1f), hud.OnToggleWipersClicked);
             CreateActionBtn(canvasObj.transform, "SteerBtn", "GYRO", new Vector2(-530f, -115f), new Vector2(1f, 1f), hud.OnCycleSteerModeClicked);
             CreateActionBtn(canvasObj.transform, "DayNightBtn", "D/N", new Vector2(-660f, -50f), new Vector2(1f, 1f), hud.OnJumpDayNightClicked);
+            CreateActionBtn(canvasObj.transform, "HornBtn", "HORN", new Vector2(-660f, -115f), new Vector2(1f, 1f), hud.OnHornClicked);
+            CreateActionBtn(canvasObj.transform, "SaveBtn", "SAVE", new Vector2(-790f, -50f), new Vector2(1f, 1f), hud.OnSaveGameClicked);
+
+            // Restore saved progress
+            if (WalletSystem.Instance != null)
+                WalletSystem.Instance.balanceInr = SaveSystem.LoadWallet(5000f);
+            if (InputManager.Instance != null)
+                InputManager.Instance.steerMode = SaveSystem.LoadSteerMode();
+            if (garage != null)
+                garage.ApplyCar(SaveSystem.LoadSelectedCar("Mahindra Scorpio-N"));
         }
 
         private static MobileTouchButton CreateTouchBtn(Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size, Vector2 anchor)
